@@ -2,7 +2,7 @@
 
 ## [0.18.1]
 
-- Add entity to warning printed when the entity is given more than 50 reactors.
+- Add entity id to warning printed when the entity is given more than 50 reactors.
 
 
 ## [0.18.0]
