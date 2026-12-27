@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.19.0]
+
+- Update to `bevy` v0.18.
+
+
 ## [0.18.1]
 
 - Add entity id to warning printed when the entity is given more than 50 reactors.
@@ -7,7 +12,7 @@
 
 ## [0.18.0]
 
-- Update to `bevy` 0.17.
+- Update to `bevy` v0.17.
 
 
 ## [0.17.2]

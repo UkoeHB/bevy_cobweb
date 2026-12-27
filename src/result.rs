@@ -1,5 +1,5 @@
 use bevy::ecs::component::RequiredComponentsError;
-use bevy::ecs::entity::EntityDoesNotExistError;
+use bevy::ecs::entity::{InvalidEntityError, EntityValidButNotSpawnedError, EntityNotSpawnedError};
 use bevy::ecs::query::{QueryEntityError, QuerySingleError};
 use bevy::ecs::world::{error::EntityMutableFetchError, reflect::GetComponentReflectError};
 use bevy::prelude::*;
@@ -86,7 +86,9 @@ impl_from_for_ignored_error!(GetComponentReflectError);
 impl_from_for_ignored_error!(RequiredComponentsError);
 impl_from_for_ignored_error!(QueryEntityError);
 impl_from_for_ignored_error!(QuerySingleError);
-impl_from_for_ignored_error!(EntityDoesNotExistError);
+impl_from_for_ignored_error!(InvalidEntityError);
+impl_from_for_ignored_error!(EntityValidButNotSpawnedError);
+impl_from_for_ignored_error!(EntityNotSpawnedError);
 impl_from_for_ignored_error!(core::fmt::Error);
 impl_from_for_ignored_error!(std::io::Error);
 impl_from_for_ignored_error!(Box<dyn std::error::Error>);
@@ -98,7 +100,7 @@ impl_from_for_ignored_error!(NoneError);
 /// 
 /// Useful for `?` early-out semantics in callbacks.
 /// 
-/// Use [`OptionToDropErr::result`] to convert Options into this result type.
+/// Use [`OptionToNoneErr::result`] to convert Options into this result type.
 ///
 /// See [`DONE`].
 pub type DropErr<R = ()> = Result<R, IgnoredError>;
@@ -157,7 +159,9 @@ impl_from_for_warn_error!(GetComponentReflectError);
 impl_from_for_warn_error!(RequiredComponentsError);
 impl_from_for_warn_error!(QueryEntityError);
 impl_from_for_warn_error!(QuerySingleError);
-impl_from_for_warn_error!(EntityDoesNotExistError);
+impl_from_for_warn_error!(InvalidEntityError);
+impl_from_for_warn_error!(EntityValidButNotSpawnedError);
+impl_from_for_warn_error!(EntityNotSpawnedError);
 impl_from_for_warn_error!(core::fmt::Error);
 impl_from_for_warn_error!(std::io::Error);
 impl_from_for_warn_error!(Box<dyn std::error::Error>);

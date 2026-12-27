@@ -4,7 +4,7 @@ use crate::prelude::*;
 //third-party shortcuts
 use bevy::prelude::*;
 use bevy::ecs::change_detection::MaybeLocation;
-use bevy::ecs::component::Tick;
+use bevy::ecs::change_detection::Tick;
 use bevy::ecs::system::SystemParam;
 
 //standard shortcuts
