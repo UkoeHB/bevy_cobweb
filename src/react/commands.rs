@@ -134,6 +134,8 @@ pub struct SystemCommand(pub Entity);
 
 impl Command for SystemCommand
 {
+    type Out = ();
+
     fn apply(self, world: &mut World)
     {
         syscommand_runner(world, self, SystemCommandSetup::default(), SystemCommandCleanup::default());
@@ -166,6 +168,8 @@ pub(crate) struct EventCommand
 
 impl Command for EventCommand
 {
+    type Out = ();
+
     fn apply(self, world: &mut World)
     {
         world.resource_mut::<SystemEventAccessTracker>().prepare(self.system, self.data_entity);
@@ -237,6 +241,8 @@ pub(crate) enum ReactionCommand
 
 impl Command for ReactionCommand
 {
+    type Out = ();
+
     fn apply(self, world: &mut World)
     {
         match self

@@ -30,6 +30,8 @@ impl<T: Send + Sync + 'static> CallOnce<T>
 
 impl<T: Send + Sync + 'static> Command for CallOnce<T>
 {
+    type Out = ();
+
     fn apply(self, world: &mut World)
     {
         (self.callonce)(world);
@@ -81,6 +83,8 @@ impl<T: Send + Sync + 'static, C> CallwithOnce<T, C>
 
 impl<T: Send + Sync + 'static, C: Send + Sync + 'static> Command for CallwithOnce<T, C>
 {
+    type Out = ();
+
     fn apply(self, world: &mut World)
     {
         (self.callonce)(world, self.call_value);
@@ -111,6 +115,8 @@ impl<T: Send + Sync + 'static> Callback<T>
 
 impl<T: Send + Sync + 'static> Command for Callback<T>
 {
+    type Out = ();
+
     fn apply(self, world: &mut World)
     {
         (self.callback)(world);
@@ -165,6 +171,8 @@ impl<T: Send + Sync + 'static, C> Callwith<T, C>
 
 impl<T: Send + Sync + 'static, C: Send + Sync + 'static> Command for Callwith<T, C>
 {
+    type Out = ();
+
     fn apply(self, world: &mut World)
     {
         (self.callback)(world, self.call_value);
