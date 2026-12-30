@@ -41,7 +41,7 @@ fn on_mutation(mut c: Commands) -> RevokeToken
 
 fn on_removal(mut c: Commands) -> RevokeToken
 {
-    c.react().on_revokable(removal::<TestComponent>(), |_, world: &mut World| syscall(world, (), infinitize_test_recorder))
+    c.react().on_revokable(removal::<TestComponent>(), |world: &mut World| syscall(world, (), infinitize_test_recorder))
 }
 
 fn on_despawn_div2(In(entity): In<Entity>, mut c: Commands) -> RevokeToken

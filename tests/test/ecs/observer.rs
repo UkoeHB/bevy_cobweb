@@ -16,7 +16,7 @@ fn observer_syscall()
 {
     let mut app = App::new();
     app.init_resource::<TestResource>()
-        .add_observer(|_: On<Insert, TestComponentUnit>, mut test: ResMut<TestResource>| {
+        .add_observer(|_: On<Insert<TestComponentUnit>>, mut test: ResMut<TestResource>| {
         test.0 += 1;
     });
     let world = app.world_mut();

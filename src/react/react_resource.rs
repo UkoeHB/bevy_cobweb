@@ -106,6 +106,8 @@ impl<'w, R: ReactResource> DetectChanges for ReactRes<'w, R>
     #[inline] fn changed_by(&self) -> MaybeLocation { self.inner.changed_by() }
     #[inline] fn is_added_after(&self, other: Tick) -> bool { self.inner.is_added_after(other) }
     #[inline] fn is_changed_after(&self, other: Tick) -> bool { self.inner.is_changed_after(other) }
+    #[inline] fn this_run(&self) -> Tick { self.inner.this_run() }
+    #[inline] fn last_run(&self) -> Tick { self.inner.last_run() }
 }
 
 impl<'w, R: ReactResource> Deref for ReactRes<'w, R>
@@ -161,6 +163,8 @@ impl<'w, R: ReactResource> DetectChanges for ReactResMut<'w, R>
     #[inline] fn changed_by(&self) -> MaybeLocation { self.inner.changed_by() }
     #[inline] fn is_added_after(&self, other: Tick) -> bool { self.inner.is_added_after(other) }
     #[inline] fn is_changed_after(&self, other: Tick) -> bool { self.inner.is_changed_after(other) }
+    #[inline] fn this_run(&self) -> Tick { self.inner.this_run() }
+    #[inline] fn last_run(&self) -> Tick { self.inner.last_run() }
 }
 
 impl<'w, R: ReactResource> Deref for ReactResMut<'w, R>

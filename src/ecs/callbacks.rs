@@ -211,8 +211,9 @@ impl<T: Send + Sync + 'static, I, O> SysCall<T, I, O>
 /// Runs a system with cleanup that occurs between running the system and applying deferred commands.
 ///
 /// This function assumes `system` has already been initialized in the world.
-pub fn run_initialized_system<I, O>(
+fn run_initialized_system<I, O>(
     world: &mut World,
+    is_exclusive: bool,
     system: &mut dyn System<In = I, Out = O>,
     input: <I as SystemInput>::Inner<'_>,
     cleanup: impl FnOnce(&mut World) + Send + Sync + 'static
@@ -221,7 +222,7 @@ where
     I: Send + Sync + SystemInput + 'static,
     O: Send + Sync + 'static
 {
-    if system.is_exclusive() {
+    if is_exclusive {
         // Add the cleanup to run before any commands added by the system.
         world.commands().queue(move |world: &mut World| (cleanup)(world));
         system.run(input, world).expect("system should be no-fail")
@@ -255,7 +256,10 @@ pub enum CallbackSystem<I, O>
     #[default]
     Empty,
     New(BoxedSystem<I, O>),
-    Initialized(BoxedSystem<I, O>),
+    Initialized {
+        is_exclusive: bool,
+        system: BoxedSystem<I, O>,
+    }
 }
 
 impl<I, O> CallbackSystem<I, O>
@@ -288,7 +292,7 @@ where
         cleanup: impl FnOnce(&mut World) + Send + Sync + 'static
     ) -> Option<O>
     {
-        let mut system = match std::mem::take(self)
+        let(is_exclusive,  mut system) = match std::mem::take(self)
         {
             CallbackSystem::Empty =>
             {
@@ -297,17 +301,17 @@ where
             }
             CallbackSystem::New(mut system) =>
             {
-                system.initialize(world);
-                system
+                let access = system.initialize(world);
+                (access.is_exclusive(), system)
             }
-            CallbackSystem::Initialized(system) => system,
+            CallbackSystem::Initialized{ is_exclusive, system } => (is_exclusive, system),
         };
 
         // run the system
-        let result = run_initialized_system(world, system.borrow_mut(), input, cleanup);
+        let result = run_initialized_system(world, is_exclusive, system.borrow_mut(), input, cleanup);
 
         // Save the system for reuse.
-        *self = CallbackSystem::Initialized(system);
+        *self = CallbackSystem::Initialized{ is_exclusive, system };
 
         Some(result)
     }
@@ -322,7 +326,7 @@ where
                 system.initialize(world);
                 Some(system)
             }
-            CallbackSystem::Initialized(system) => Some(system),
+            CallbackSystem::Initialized{ system, .. } => Some(system),
         }
     }
 
@@ -353,7 +357,7 @@ where
     {
         match &self
         {
-            CallbackSystem::Initialized(_) => true,
+            CallbackSystem::Initialized{ .. } => true,
             _ => false
         }
     }
@@ -370,7 +374,10 @@ pub enum RawCallbackSystem<I, O, S: System<In = I, Out = O>>
     #[default]
     Empty,
     New(S),
-    Initialized(S),
+    Initialized {
+        is_exclusive: bool,
+        system: S
+    },
 }
 
 impl<I, O, S> RawCallbackSystem<I, O, S>
@@ -404,7 +411,7 @@ where
         cleanup: impl FnOnce(&mut World) + Send + Sync + 'static
     ) -> O
     {
-        let mut system = match std::mem::take(self)
+        let(is_exclusive,  mut system) = match std::mem::take(self)
         {
             RawCallbackSystem::Empty =>
             {
@@ -412,17 +419,17 @@ where
             }
             RawCallbackSystem::New(mut system) =>
             {
-                system.initialize(world);
-                system
+                let access = system.initialize(world);
+                (access.is_exclusive(), system)
             }
-            RawCallbackSystem::Initialized(system) => system,
+            RawCallbackSystem::Initialized{ is_exclusive, system} => (is_exclusive, system),
         };
 
         // run the system
-        let result = run_initialized_system(world, &mut system, input, cleanup);
+        let result = run_initialized_system(world, is_exclusive, &mut system, input, cleanup);
 
         // Save the system for reuse.
-        *self = RawCallbackSystem::Initialized(system);
+        *self = RawCallbackSystem::Initialized{ is_exclusive, system };
 
         result
     }
@@ -440,7 +447,7 @@ where
     {
         match &self
         {
-            RawCallbackSystem::Initialized(_) => true,
+            RawCallbackSystem::Initialized{ .. } => true,
             _ => false
         }
     }
