@@ -26,6 +26,7 @@ Documentation for the reactivity primitives can be found in the [`react`](bevy_c
 
 | `bevy` | `bevy_cobweb` |
 |--------|---------------|
+| 0.20 | 0.21 |
 | 0.19 | 0.20 |
 | 0.18 | 0.19 |
 | 0.17 | 0.18 |

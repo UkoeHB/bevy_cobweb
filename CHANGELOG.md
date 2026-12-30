@@ -1,6 +1,6 @@
 # Changelog
 
-## WIP
+## [0.21.0]
 
 - Update to `bevy` v0.20.
 
